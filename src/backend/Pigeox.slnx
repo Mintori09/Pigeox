@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="../../tests/Pigeox.IntegrationTests/Pigeox.IntegrationTests.csproj" />
+  <Project Path="../../tests/Pigeox.UnitTests/Pigeox.UnitTests.csproj" />
+  <Project Path="Pigeox.Api/Pigeox.Api.csproj" />
+  <Project Path="Pigeox.Application/Pigeox.Application.csproj" />
+  <Project Path="Pigeox.Domain/Pigeox.Domain.csproj" />
+  <Project Path="Pigeox.Infrastructure/Pigeox.Infrastructure.csproj" />
+  <Project Path="Pigeox.Worker/Pigeox.Worker.csproj" />
+</Solution>
