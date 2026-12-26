@@ -1,0 +1,38 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.nupkg
+*.snupkg
+TestResults/
+coverage*.xml
+coverage*.json
+
+# Node / Vite / React
+node_modules/
+dist/
+dist-ssr/
+*.local
+.pnpm-store/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+
+# IDE / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

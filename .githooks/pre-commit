@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if [[ -z "$staged_files" ]]; then
+  exit 0
+fi
+
+# Check C# formatting when backend/config files are staged
+if echo "$staged_files" | grep -qE '\.(cs|csx|csproj|slnx|props)$|^\.editorconfig$'; then
+  echo "→ Checking .NET formatting..."
+  dotnet format src/backend/Pigeox.slnx --verify-no-changes --no-restore
+fi
+
+# Check frontend lint when frontend files are staged
+if echo "$staged_files" | grep -qE '^src/frontend/'; then
+  echo "→ Running frontend lint..."
+  pnpm --dir src/frontend lint
+fi
+
+echo "✓ Pre-commit checks passed."
