@@ -2,8 +2,8 @@
 
 Detailed breakdown of all **86 tasks** (`T-01`–`T-86`) across **31 Issues** (`M1`–`M9`), converted from the implementation spreadsheet into version-controllable Markdown.
 
-- **MVP (M1–M4):** 12 Issues, **52 Tasks**
-- **Post-MVP (M5–M9):** 19 Issues, **34 Tasks**
+- **MVP (M1–M4):** 12 Issues (GitHub `#6`–`#17`), **52 Tasks**
+- **Post-MVP (M5–M9):** 19 Planned Issues (`#13`–`#31`, not yet created on GitHub), **34 Tasks**
 - **Owners:** `Shared` (pair/foundation), `Dev A` (endpoints, security, auth, filters, alerts), `Dev B` (events, worker, resilience, broker, analytics)
 
 ---
@@ -12,16 +12,16 @@ Detailed breakdown of all **86 tasks** (`T-01`–`T-86`) across **31 Issues** (`
 
 | Done | ID | Issue | Owner | Est | Task |
 | :---: | :--- | :--- | :--- | :---: | :--- |
-| [ ] | T-01 | #1 | Shared | 0.5h | Create `DeliveryStatus` enum (`Pending`, `Processing`, `Succeeded`, `Retrying`, `Failed`) |
-| [ ] | T-02 | #1 | Shared | 1h | Create `WebhookEndpoint` entity (`Id`, `TenantId`, `Url`, `Description`, `EventTypes`, `Secret`, `PreviousSecret`, `SecretRotatedAt`, `IsActive`, `DeletedAt`, `CreatedAt`, `UpdatedAt`) |
-| [ ] | T-03 | #1 | Shared | 0.5h | Create `WebhookEvent` entity (`Id`, `TenantId`, `WebhookId`, `EventType`, `PayloadJson`, `IdempotencyKey`, `CreatedAt`) |
-| [ ] | T-04 | #1 | Shared | 1.5h | Create `WebhookDelivery` (with `LockedUntil` lease) & `DeliveryAttempt` entities + state methods |
-| [ ] | T-05 | #1 | Shared | 1.5h | Helpers to generate `webhook_id` (`msg_...`) & `signing_secret` (`whsec_...`) + unit tests |
-| [ ] | T-06 | #2 | Shared | 1.5h | Add Npgsql & EF Core Design packages; create `PigeoxDbContext` & `EntityTypeConfiguration` (explicit `snake_case`, `text` for `payload_json`, `jsonb` for `event_types`, ciphertext secrets, auto-disable columns, `.HasConversion<string>()` for `DeliveryStatus`) |
-| [ ] | T-07 | #2 | Shared | 0.5h | Add 2 separate Worker partial indexes (`ready`, `expired_lease`), partial unique `(tenant_id, idempotency_key)` & `UNIQUE (event_id, endpoint_id)` |
-| [ ] | T-08 | #2 | Shared | 1h | Configure `ConnectionString` in Api/Worker `appsettings` & DI extension |
-| [ ] | T-09 | #2 | Shared | 1h | Create EF Core initial migration and test applying it on PostgreSQL (`docker compose up -d`) |
-| [ ] | T-10 | #2 | Shared | 3h | `Pigeox.Api` baseline: `ValidateOnStart()`, CORS, `X-Correlation-Id`, `ForwardedHeaders`, security headers, RFC 9457 `ProblemDetails`, `/health/live` & `/health/ready`, Static API Key middleware (fail-fast in Production unless opted out), decoupled DB migration (`efbundle`/CLI flag) |
+| [ ] | T-01 | #6 | Shared | 0.5h | Create `DeliveryStatus` enum (`Pending`, `Processing`, `Succeeded`, `Retrying`, `Failed`) |
+| [ ] | T-02 | #6 | Shared | 1h | Create `WebhookEndpoint` entity (`Id`, `TenantId`, `Url`, `Description`, `EventTypes`, `Secret`, `PreviousSecret`, `SecretRotatedAt`, `IsActive`, `DeletedAt`, `CreatedAt`, `UpdatedAt`) |
+| [ ] | T-03 | #6 | Shared | 0.5h | Create `WebhookEvent` entity (`Id`, `TenantId`, `WebhookId`, `EventType`, `PayloadJson`, `IdempotencyKey`, `CreatedAt`) |
+| [ ] | T-04 | #6 | Shared | 1.5h | Create `WebhookDelivery` (with `LockedUntil` lease) & `DeliveryAttempt` entities + state methods |
+| [ ] | T-05 | #6 | Shared | 1.5h | Helpers to generate `webhook_id` (`msg_...`) & `signing_secret` (`whsec_...`) + unit tests |
+| [ ] | T-06 | #7 | Shared | 1.5h | Add Npgsql & EF Core Design packages; create `PigeoxDbContext` & `EntityTypeConfiguration` (explicit `snake_case`, `text` for `payload_json`, `jsonb` for `event_types`, ciphertext secrets, auto-disable columns, `.HasConversion<string>()` for `DeliveryStatus`) |
+| [ ] | T-07 | #7 | Shared | 0.5h | Add 2 separate Worker partial indexes (`ready`, `expired_lease`), partial unique `(tenant_id, idempotency_key)` & `UNIQUE (event_id, endpoint_id)` |
+| [ ] | T-08 | #7 | Shared | 1h | Configure `ConnectionString` in Api/Worker `appsettings` & DI extension |
+| [ ] | T-09 | #7 | Shared | 1h | Create EF Core initial migration and test applying it on PostgreSQL (`docker compose up -d`) |
+| [ ] | T-10 | #7 | Shared | 3h | `Pigeox.Api` baseline: `ValidateOnStart()`, CORS, `X-Correlation-Id`, `ForwardedHeaders`, security headers, RFC 9457 `ProblemDetails`, `/health/live` & `/health/ready`, Static API Key middleware (fail-fast in Production unless opted out), decoupled DB migration (`efbundle`/CLI flag) |
 
 ---
 
@@ -29,21 +29,21 @@ Detailed breakdown of all **86 tasks** (`T-01`–`T-86`) across **31 Issues** (`
 
 | Done | ID | Issue | Owner | Est | Task |
 | :---: | :--- | :--- | :--- | :---: | :--- |
-| [ ] | T-11 | #3 | Dev A | 1.5h | DTOs & validation for Create/Update Endpoint (`https` required in Production) |
-| [ ] | T-12 | #3 | Dev A | 2h | CRUD Endpoint use cases (mask secret on GET, raw secret only on create/rotate/reveal, soft-delete via `DeletedAt`) |
-| [ ] | T-13 | #3 | Dev A | 1h | `RotateSecret` use case (keep `PreviousSecret` + `SecretRotatedAt`; 24h dual-signing window via `appsettings`) |
-| [ ] | T-14 | #3 | Dev A | 1.5h | Map Minimal API routes `/api/endpoints`, `/rotate-secret` & `/reveal-secret` (`403 Forbidden` if Static API Key auth disabled) |
-| [ ] | T-15 | #3 | Dev A | 1h | `POST /api/endpoints/{id}/test` (`webhook.test`, bypasses `EventTypes` filter, allows `IsActive=false`, `404` if soft-deleted, `pg_notify` in transaction) |
-| [ ] | T-16 | #3 | Dev A | 2h | Integration tests for CRUD Endpoints with `Testcontainers.PostgreSql` |
-| [ ] | T-82 | #3 | Shared | 2h | Encrypt secrets at rest (AES-GCM/`IDataProtector`, `Pigeox:Encryption:Key`, `ValidateOnStart`); Worker decrypts when signing |
-| [ ] | T-17 | #4 | Dev B | 1h | DTOs & validation for `POST /api/events` (256KB–1MB limit, `Idempotency-Key` header overrides body, `X-Correlation-Id`) |
-| [ ] | T-18 | #4 | Dev B | 2.5h | Transactional Outbox ingest: save `WebhookEvent` + fan-out `WebhookDelivery` rows in 1 transaction + `pg_notify('pigeox_delivery_ready')` before `COMMIT` |
-| [ ] | T-19 | #4 | Dev B | 1h | Idempotency handling (catch PG `23505` on concurrent duplicate, return existing event `200 OK`, only `pg_notify` when `deliveriesQueued > 0`) |
-| [ ] | T-20 | #4 | Dev B | 1h | Map Minimal API routes `GET/POST /api/events` & `GET /api/events/{id}` |
-| [ ] | T-83 | #4 | Dev B | 2h | Shared cursor/keyset pagination (`limit`/`cursor`/`nextCursor`, UUIDv7) for `GET` endpoints/events/deliveries |
-| [ ] | T-21 | #5 | Dev B | 1.5h | `GET /api/deliveries` query (filter by `status`, `endpointId`, `eventId` + pagination) |
-| [ ] | T-22 | #5 | Dev B | 1h | `GET /api/deliveries/{id}` query with `DeliveryAttempt` list ordered by `attempt_number` |
-| [ ] | T-23 | #5 | Dev B | 1h | `POST /api/deliveries/{id}/replay` (`Pending`, `next_attempt_at = now()`, `max_attempts = GREATEST(max_attempts, attempt_count + 8)`, `409` if `Processing`, `pg_notify` in transaction) |
+| [ ] | T-11 | #8 | Dev A | 1.5h | DTOs & validation for Create/Update Endpoint (`https` required in Production) |
+| [ ] | T-12 | #8 | Dev A | 2h | CRUD Endpoint use cases (mask secret on GET, raw secret only on create/rotate/reveal, soft-delete via `DeletedAt`) |
+| [ ] | T-13 | #8 | Dev A | 1h | `RotateSecret` use case (keep `PreviousSecret` + `SecretRotatedAt`; 24h dual-signing window via `appsettings`) |
+| [ ] | T-14 | #8 | Dev A | 1.5h | Map Minimal API routes `/api/endpoints`, `/rotate-secret` & `/reveal-secret` (`403 Forbidden` if Static API Key auth disabled) |
+| [ ] | T-15 | #8 | Dev A | 1h | `POST /api/endpoints/{id}/test` (`webhook.test`, bypasses `EventTypes` filter, allows `IsActive=false`, `404` if soft-deleted, `pg_notify` in transaction) |
+| [ ] | T-16 | #8 | Dev A | 2h | Integration tests for CRUD Endpoints with `Testcontainers.PostgreSql` |
+| [ ] | T-82 | #8 | Shared | 2h | Encrypt secrets at rest (AES-GCM/`IDataProtector`, `Pigeox:Encryption:Key`, `ValidateOnStart`); Worker decrypts when signing |
+| [ ] | T-17 | #9 | Dev B | 1h | DTOs & validation for `POST /api/events` (256KB–1MB limit, `Idempotency-Key` header overrides body, `X-Correlation-Id`) |
+| [ ] | T-18 | #9 | Dev B | 2.5h | Transactional Outbox ingest: save `WebhookEvent` + fan-out `WebhookDelivery` rows in 1 transaction + `pg_notify('pigeox_delivery_ready')` before `COMMIT` |
+| [ ] | T-19 | #9 | Dev B | 1h | Idempotency handling (catch PG `23505` on concurrent duplicate, return existing event `200 OK`, only `pg_notify` when `deliveriesQueued > 0`) |
+| [ ] | T-20 | #9 | Dev B | 1h | Map Minimal API routes `GET/POST /api/events` & `GET /api/events/{id}` |
+| [ ] | T-83 | #9 | Dev B | 2h | Shared cursor/keyset pagination (`limit`/`cursor`/`nextCursor`, UUIDv7) for `GET` endpoints/events/deliveries |
+| [ ] | T-21 | #10 | Dev B | 1.5h | `GET /api/deliveries` query (filter by `status`, `endpointId`, `eventId` + pagination) |
+| [ ] | T-22 | #10 | Dev B | 1h | `GET /api/deliveries/{id}` query with `DeliveryAttempt` list ordered by `attempt_number` |
+| [ ] | T-23 | #10 | Dev B | 1h | `POST /api/deliveries/{id}/replay` (`Pending`, `next_attempt_at = now()`, `max_attempts = GREATEST(max_attempts, attempt_count + 8)`, `409` if `Processing`, `pg_notify` in transaction) |
 
 ---
 
@@ -51,20 +51,20 @@ Detailed breakdown of all **86 tasks** (`T-01`–`T-86`) across **31 Issues** (`
 
 | Done | ID | Issue | Owner | Est | Task |
 | :---: | :--- | :--- | :--- | :---: | :--- |
-| [ ] | T-24 | #6 | Dev A | 1.5h | `IWebhookSigner` & `StandardWebhookSigner` (`Base64Decode` secret after `whsec_` + HMAC-SHA256) |
-| [ ] | T-25 | #6 | Dev A | 1h | Dual-signing support during the 24h rotation window |
-| [ ] | T-26 | #6 | Dev A | 1.5h | Unit tests verified against official Standard Webhooks test vectors |
-| [ ] | T-27 | #6 | Dev A | 2.5h | `SsrfGuard` inside `SocketsHttpHandler.ConnectCallback` (blocks private/loopback/metadata/IPv4-mapped IPv6, DNS rebinding protection, `AllowedInternalCidrs`/`Hosts`, `PooledConnectionLifetime=2m`, `AllowAutoRedirect=false`) |
-| [ ] | T-28 | #6 | Dev A | 1h | Unit tests for `SsrfGuard` (blocked ranges, redirect disabled, internal whitelist) |
-| [ ] | T-29 | #7 | Dev B | 2h | Two-step batch claim: (1) dead-letter expired poison-pills, (2) `UNION ALL` across 2 partial indexes + `FOR UPDATE SKIP LOCKED` + lease via PostgreSQL `NOW()` |
-| [ ] | T-30 | #7 | Dev B | 2h | `WebhookHttpSender` using `IHttpClientFactory` (timeout `15s`, signs & sends exact `PayloadJson` from DB without re-serializing) |
-| [ ] | T-31 | #7 | Dev B | 2h | `BackgroundService` polling loop (`Parallel.ForEachAsync`, fenced update on `attempt_count`, graceful shutdown on `SIGTERM`, structured JSON logs & `System.Diagnostics.Metrics`) |
-| [ ] | T-32 | #7 | Dev B | 1.5h | PostgreSQL `LISTEN/NOTIFY` wake-up (dedicated connection, auto-reconnect, fallback polling) |
-| [ ] | T-84 | #7 | Dev B | 2h | Per-endpoint concurrency cap: `ROW_NUMBER() OVER (PARTITION BY endpoint_id)` in claim + per-endpoint `SemaphoreSlim` |
-| [ ] | T-33 | #8 | Dev B | 1.5h | `RetryPolicy`: 8-element schedule `[0s, 10s, 1m, 10m, 1h, 6h, 12h, 24h]` + jitter ±10–20% (replay-safe `cycleIndex`), retry every non-`2xx`, `410 Gone` auto-disable after 3 consecutive |
-| [ ] | T-34 | #8 | Dev B | 1.5h | Record `DeliveryAttempt` (`HttpCompletionOption.ResponseHeadersRead`, max 4–8KB UTF-8 safe stream read to prevent OOM) |
-| [ ] | T-35 | #8 | Dev B | 1h | Unit tests for `RetryPolicy` (backoff, jitter, all non-2xx retry, consecutive `410`) & bounded response reader |
-| [ ] | T-85 | #8 | Dev B | 2h | Auto-disable endpoint (`consecutive_failures`/`consecutive_gone`, `MaxFailureDays`) + re-sign with fresh `webhook-timestamp` on every attempt |
+| [ ] | T-24 | #11 | Dev A | 1.5h | `IWebhookSigner` & `StandardWebhookSigner` (`Base64Decode` secret after `whsec_` + HMAC-SHA256) |
+| [ ] | T-25 | #11 | Dev A | 1h | Dual-signing support during the 24h rotation window |
+| [ ] | T-26 | #11 | Dev A | 1.5h | Unit tests verified against official Standard Webhooks test vectors |
+| [ ] | T-27 | #11 | Dev A | 2.5h | `SsrfGuard` inside `SocketsHttpHandler.ConnectCallback` (blocks private/loopback/metadata/IPv4-mapped IPv6, DNS rebinding protection, `AllowedInternalCidrs`/`Hosts`, `PooledConnectionLifetime=2m`, `AllowAutoRedirect=false`) |
+| [ ] | T-28 | #11 | Dev A | 1h | Unit tests for `SsrfGuard` (blocked ranges, redirect disabled, internal whitelist) |
+| [ ] | T-29 | #12 | Dev B | 2h | Two-step batch claim: (1) dead-letter expired poison-pills, (2) `UNION ALL` across 2 partial indexes + `FOR UPDATE SKIP LOCKED` + lease via PostgreSQL `NOW()` |
+| [ ] | T-30 | #12 | Dev B | 2h | `WebhookHttpSender` using `IHttpClientFactory` (timeout `15s`, signs & sends exact `PayloadJson` from DB without re-serializing) |
+| [ ] | T-31 | #12 | Dev B | 2h | `BackgroundService` polling loop (`Parallel.ForEachAsync`, fenced update on `attempt_count`, graceful shutdown on `SIGTERM`, structured JSON logs & `System.Diagnostics.Metrics`) |
+| [ ] | T-32 | #12 | Dev B | 1.5h | PostgreSQL `LISTEN/NOTIFY` wake-up (dedicated connection, auto-reconnect, fallback polling) |
+| [ ] | T-84 | #12 | Dev B | 2h | Per-endpoint concurrency cap: `ROW_NUMBER() OVER (PARTITION BY endpoint_id)` in claim + per-endpoint `SemaphoreSlim` |
+| [ ] | T-33 | #13 | Dev B | 1.5h | `RetryPolicy`: 8-element schedule `[0s, 10s, 1m, 10m, 1h, 6h, 12h, 24h]` + jitter ±10–20% (replay-safe `cycleIndex`), retry every non-`2xx`, `410 Gone` auto-disable after 3 consecutive |
+| [ ] | T-34 | #13 | Dev B | 1.5h | Record `DeliveryAttempt` (`HttpCompletionOption.ResponseHeadersRead`, max 4–8KB UTF-8 safe stream read to prevent OOM) |
+| [ ] | T-35 | #13 | Dev B | 1h | Unit tests for `RetryPolicy` (backoff, jitter, all non-2xx retry, consecutive `410`) & bounded response reader |
+| [ ] | T-85 | #13 | Dev B | 2h | Auto-disable endpoint (`consecutive_failures`/`consecutive_gone`, `MaxFailureDays`) + re-sign with fresh `webhook-timestamp` on every attempt |
 
 ---
 
@@ -72,19 +72,19 @@ Detailed breakdown of all **86 tasks** (`T-01`–`T-86`) across **31 Issues** (`
 
 | Done | ID | Issue | Owner | Est | Task |
 | :---: | :--- | :--- | :--- | :---: | :--- |
-| [ ] | T-36 | #9 | Shared | 1h | Configure FE stack (React Router, Tailwind CSS, TanStack Query), `VITE_API_URL` & API client wrapper |
-| [ ] | T-37 | #9 | Shared | 2h | Sidebar layout (`Endpoints`, `Events`, `Deliveries`) & routing |
-| [ ] | T-38 | #9 | Shared | 1h | Basic API key settings/input page (when auth is enabled) |
-| [ ] | T-39 | #10 | Dev A | 2h | Endpoints list page (URL, `event_types`, status, enable/disable toggle) |
-| [ ] | T-40 | #10 | Dev A | 2h | Create & Edit Endpoint form/modal + URL validation |
-| [ ] | T-41 | #10 | Dev A | 1.5h | Copy/rotate signing secret & Send Test Event button |
-| [ ] | T-42 | #11 | Dev B | 2h | Events page (table, `event_type` filter, JSON payload viewer) |
-| [ ] | T-43 | #11 | Dev B | 2h | Deliveries page (status badges, status/endpoint filters) |
-| [ ] | T-44 | #11 | Dev B | 2.5h | Delivery detail drawer (request/response preview, per-attempt latency, Copy as cURL, Replay button) |
-| [ ] | T-45 | #12 | Shared | 6h | E2E & resilience tests with `Testcontainers.PostgreSql` (HMAC verify, 2 concurrent workers, 10 MB body, timeout, crash recovery) |
-| [ ] | T-46 | #12 | Shared | 2h | Multi-stage non-root `Dockerfile` (API, Worker, Frontend), `docker-compose.prod.yml` & CI gates (build, test, lint, vulnerability scan) |
-| [ ] | T-47 | #12 | Shared | 1h | Update `README.md` with local run instructions, env vars & curl examples |
-| [ ] | T-86 | #12 | Shared | 1.5h | E2E tests for at-least-once/dedup by `webhook-id` and retrying non-2xx (`401`/`404`) |
+| [ ] | T-36 | #14 | Shared | 1h | Configure FE stack (React Router, Tailwind CSS, TanStack Query), `VITE_API_URL` & API client wrapper |
+| [ ] | T-37 | #14 | Shared | 2h | Sidebar layout (`Endpoints`, `Events`, `Deliveries`) & routing |
+| [ ] | T-38 | #14 | Shared | 1h | Basic API key settings/input page (when auth is enabled) |
+| [ ] | T-39 | #15 | Dev A | 2h | Endpoints list page (URL, `event_types`, status, enable/disable toggle) |
+| [ ] | T-40 | #15 | Dev A | 2h | Create & Edit Endpoint form/modal + URL validation |
+| [ ] | T-41 | #15 | Dev A | 1.5h | Copy/rotate signing secret & Send Test Event button |
+| [ ] | T-42 | #16 | Dev B | 2h | Events page (table, `event_type` filter, JSON payload viewer) |
+| [ ] | T-43 | #16 | Dev B | 2h | Deliveries page (status badges, status/endpoint filters) |
+| [ ] | T-44 | #16 | Dev B | 2.5h | Delivery detail drawer (request/response preview, per-attempt latency, Copy as cURL, Replay button) |
+| [ ] | T-45 | #17 | Shared | 6h | E2E & resilience tests with `Testcontainers.PostgreSql` (HMAC verify, 2 concurrent workers, 10 MB body, timeout, crash recovery) |
+| [ ] | T-46 | #17 | Shared | 2h | Multi-stage non-root `Dockerfile` (API, Worker, Frontend), `docker-compose.prod.yml` & CI gates (build, test, lint, vulnerability scan) |
+| [ ] | T-47 | #17 | Shared | 1h | Update `README.md` with local run instructions, env vars & curl examples |
+| [ ] | T-86 | #17 | Shared | 1.5h | E2E tests for at-least-once/dedup by `webhook-id` and retrying non-2xx (`401`/`404`) |
 
 ---
 
