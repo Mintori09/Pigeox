@@ -1,0 +1,42 @@
+name: Feature / Task
+description: Plan a feature, backend/frontend task, or DevOps item
+title: "[M?]: "
+labels: []
+body:
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options:
+        - M1 — Foundation & Persistence
+        - M2 — Core API & Outbox Ingestion
+        - M3 — Background Worker & Resilient Delivery
+        - M4 — React Dashboard & E2E
+        - Post-MVP (v2 / DevOps)
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope / Tasks
+      description: Concrete checklist of what needs to be done.
+      placeholder: |
+        - [ ] Task 1
+        - [ ] Task 2
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: How we verify this issue is done.
+      placeholder: |
+        - Unit/integration tests pass
+        - Matches docs/api-specification.md or docs/database-design.md
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependencies (Blocked by)
+      placeholder: "e.g. #1, #2 (leave empty if none)"
