@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a defect, regression, or unexpected behavior
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Pigeox.Api
+        - Pigeox.Worker
+        - Pigeox.Infrastructure / DB
+        - Pigeox.Domain / Application
+        - Frontend (React)
+        - CI / Docker / Docs
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs Actual Behavior
+      placeholder: |
+        **Expected:** ...
+        **Actual:** ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Screenshots (optional)
+      render: text
