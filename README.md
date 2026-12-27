@@ -84,4 +84,4 @@ pnpm build
 - [MVP vs Advanced](docs/mvp-vs-advanced.md) — Scope separation between MVP (M1–M4) and extended roadmap
 - [Issue Plan](docs/issue-plan.md) — MVP issue plan (#1–#12)
 - [Production Readiness](docs/production-readiness.md) — Security, operations standards, and Go-Live checklist
-- [Implementation Plan (XLSX)](docs/pigeox-implementation-plan.xlsx) — M1–M9 roadmap (31 Issues, 81 Tasks) and OSS Gap Analysis
+- [Implementation Plan (XLSX)](docs/pigeox-implementation-plan.xlsx) — M1–M9 roadmap (31 Issues, 86 Tasks) and OSS Gap Analysis
