@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\backend\Pigeox.Domain\Pigeox.Domain.csproj" />
     <ProjectReference Include="..\..\src\backend\Pigeox.Application\Pigeox.Application.csproj" />
+    <ProjectReference Include="..\..\src\backend\Pigeox.Infrastructure\Pigeox.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
