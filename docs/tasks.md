@@ -5,6 +5,7 @@ Detailed breakdown of all **86 tasks** (`T-01`–`T-86`) across **31 Issues** (`
 - **MVP (M1–M4):** 12 Issues (GitHub `#6`–`#17`), **52 Tasks**
 - **Post-MVP (M5–M9):** 19 Planned Issues (`#13`–`#31`, not yet created on GitHub), **34 Tasks**
 - **Owners:** `Shared` (pair/foundation), `Dev A` (endpoints, security, auth, filters, alerts), `Dev B` (events, worker, resilience, broker, analytics)
+- **Detailed MVP task descriptions (M1–M4):** See [task-details-mvp.md](./task-details-mvp.md)
 
 ---
 
@@ -35,15 +36,15 @@ Detailed breakdown of all **86 tasks** (`T-01`–`T-86`) across **31 Issues** (`
 | [ ] | T-14 | #8 | Dev A | 1.5h | Map Minimal API routes `/api/endpoints`, `/rotate-secret` & `/reveal-secret` (`403 Forbidden` if Static API Key auth disabled) |
 | [ ] | T-15 | #8 | Dev A | 1h | `POST /api/endpoints/{id}/test` (`webhook.test`, bypasses `EventTypes` filter, allows `IsActive=false`, `404` if soft-deleted, `pg_notify` in transaction) |
 | [ ] | T-16 | #8 | Dev A | 2h | Integration tests for CRUD Endpoints with `Testcontainers.PostgreSql` |
-| [ ] | T-82 | #8 | Shared | 2h | Encrypt secrets at rest (AES-GCM/`IDataProtector`, `Pigeox:Encryption:Key`, `ValidateOnStart`); Worker decrypts when signing |
+| [ ] | T-82 | #8 | Shared | 2h | Encrypt secrets at rest (AES-256-GCM `v1:nonce:ciphertext:tag` in `text`, `Pigeox:Encryption:Key`, `ValidateOnStart`); Worker decrypts when signing |
 | [ ] | T-17 | #9 | Dev B | 1h | DTOs & validation for `POST /api/events` (256KB–1MB limit, `Idempotency-Key` header overrides body, `X-Correlation-Id`) |
 | [ ] | T-18 | #9 | Dev B | 2.5h | Transactional Outbox ingest: save `WebhookEvent` + fan-out `WebhookDelivery` rows in 1 transaction + `pg_notify('pigeox_delivery_ready')` before `COMMIT` |
-| [ ] | T-19 | #9 | Dev B | 1h | Idempotency handling (catch PG `23505` on concurrent duplicate, return existing event `200 OK`, only `pg_notify` when `deliveriesQueued > 0`) |
+| [ ] | T-19 | #9 | Dev B | 1h | Idempotency handling (`INSERT ... ON CONFLICT DO NOTHING` on duplicate, return existing event `200 OK`, only `pg_notify` when `deliveriesQueued > 0`) |
 | [ ] | T-20 | #9 | Dev B | 1h | Map Minimal API routes `GET/POST /api/events` & `GET /api/events/{id}` |
 | [ ] | T-83 | #9 | Dev B | 2h | Shared cursor/keyset pagination (`limit`/`cursor`/`nextCursor`, UUIDv7) for `GET` endpoints/events/deliveries |
 | [ ] | T-21 | #10 | Dev B | 1.5h | `GET /api/deliveries` query (filter by `status`, `endpointId`, `eventId` + pagination) |
 | [ ] | T-22 | #10 | Dev B | 1h | `GET /api/deliveries/{id}` query with `DeliveryAttempt` list ordered by `attempt_number` |
-| [ ] | T-23 | #10 | Dev B | 1h | `POST /api/deliveries/{id}/replay` (`Pending`, `next_attempt_at = now()`, `max_attempts = GREATEST(max_attempts, attempt_count + 8)`, `409` if `Processing`, `pg_notify` in transaction) |
+| [ ] | T-23 | #10 | Dev B | 1h | `POST /api/deliveries/{id}/replay` (`Pending`, `next_attempt_at = now()`, `max_attempts = GREATEST(max_attempts, attempt_count + 8)`, `409` if `Processing` or soft-deleted endpoint, `pg_notify` in transaction) |
 
 ---
 
@@ -60,7 +61,7 @@ Detailed breakdown of all **86 tasks** (`T-01`–`T-86`) across **31 Issues** (`
 | [ ] | T-30 | #12 | Dev B | 2h | `WebhookHttpSender` using `IHttpClientFactory` (timeout `15s`, signs & sends exact `PayloadJson` from DB without re-serializing) |
 | [ ] | T-31 | #12 | Dev B | 2h | `BackgroundService` polling loop (`Parallel.ForEachAsync`, fenced update on `attempt_count`, graceful shutdown on `SIGTERM`, structured JSON logs & `System.Diagnostics.Metrics`) |
 | [ ] | T-32 | #12 | Dev B | 1.5h | PostgreSQL `LISTEN/NOTIFY` wake-up (dedicated connection, auto-reconnect, fallback polling) |
-| [ ] | T-84 | #12 | Dev B | 2h | Per-endpoint concurrency cap: `ROW_NUMBER() OVER (PARTITION BY endpoint_id)` in claim + per-endpoint `SemaphoreSlim` |
+| [ ] | T-84 | #12 | Dev B | 2h | Per-endpoint concurrency cap: per-endpoint `SemaphoreSlim` in Worker (do not mix `ROW_NUMBER()` with `FOR UPDATE SKIP LOCKED` in same SQL block) |
 | [ ] | T-33 | #13 | Dev B | 1.5h | `RetryPolicy`: 8-element schedule `[0s, 10s, 1m, 10m, 1h, 6h, 12h, 24h]` + jitter ±10–20% (replay-safe `cycleIndex`), retry every non-`2xx`, `410 Gone` auto-disable after 3 consecutive |
 | [ ] | T-34 | #13 | Dev B | 1.5h | Record `DeliveryAttempt` (`HttpCompletionOption.ResponseHeadersRead`, max 4–8KB UTF-8 safe stream read to prevent OOM) |
 | [ ] | T-35 | #13 | Dev B | 1h | Unit tests for `RetryPolicy` (backoff, jitter, all non-2xx retry, consecutive `410`) & bounded response reader |

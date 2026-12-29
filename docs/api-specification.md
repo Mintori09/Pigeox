@@ -184,7 +184,7 @@ Ingests an event using the **Transactional Outbox** pattern: persists `WebhookEv
     "createdAt": "2026-12-27T04:15:00Z"
   }
   ```
-- **Response `200 OK`** (duplicate `idempotencyKey`, including race conditions catching PG `23505`): returns the existing event with `"isDuplicate": true`.
+- **Response `200 OK`** (duplicate `idempotencyKey`, including concurrent duplicates via `INSERT ... ON CONFLICT DO NOTHING`): returns the existing event with `"isDuplicate": true`.
 - **Errors**: `400`, `401`, `413`, `415`.
 
 ### `GET /api/events`
@@ -298,6 +298,6 @@ Resets the delivery to `Pending` for immediate dispatch (`next_attempt_at = NOW(
 | `GET` | `/api/events/{id}` | Yes* | Event details + delivery statuses | `200` |
 | `GET` | `/api/deliveries` | Yes* | List delivery logs | `200` |
 | `GET` | `/api/deliveries/{id}` | Yes* | Delivery details + `attempts[]` | `200` |
-| `POST` | `/api/deliveries/{id}/replay` | Yes* | Manual replay (`409` if `Processing`) | `202` |
+| `POST` | `/api/deliveries/{id}/replay` | Yes* | Manual replay (`409` if `Processing` or soft-deleted endpoint) | `202` |
 
 *\*Required in `Production` (unless `Pigeox:Auth:AllowAnonymous = true`).*
