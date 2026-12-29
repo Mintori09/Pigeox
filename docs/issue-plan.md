@@ -41,7 +41,7 @@ The plan is organized into **4 Milestones** from MVP to Production-ready & Dashb
   - `GET /api/endpoints` (cursor pagination), `GET /api/endpoints/{id}`
   - `PUT /api/endpoints/{id}` — update URL, `description`, `event_types`, active status.
   - `DELETE /api/endpoints/{id}` — soft-delete (`DeletedAt`) to keep history FKs intact and avoid races with in-flight deliveries.
-  - `POST /api/endpoints/{id}/rotate-secret` — dual-signing window (default 24h, configurable via `appsettings`; secrets are **encrypted at rest starting in MVP** using AES-GCM/`IDataProtector`, key from env `Pigeox:Encryption:Key`).
+  - `POST /api/endpoints/{id}/rotate-secret` — dual-signing window (default 24h, configurable via `appsettings`; secrets are **encrypted at rest starting in MVP** using **AES-256-GCM** `v1:nonce:ciphertext:tag` in `text`, key from env `Pigeox:Encryption:Key`).
   - `POST /api/endpoints/{id}/test` — queue a sample `webhook.test` event (bypasses `EventTypes` filter).
 - **Acceptance Criteria**:
   - Validates URLs (`https` in prod, `http/https` in dev).
@@ -55,14 +55,14 @@ The plan is organized into **4 Milestones** from MVP to Production-ready & Dashb
   - `GET /api/events`, `GET /api/events/{id}`.
 - **Acceptance Criteria**:
   - On transaction failure, no partial event or delivery rows are persisted.
-  - Supports `idempotencyKey` to prevent duplicate ingestion (catches PostgreSQL `23505` and returns the existing event when concurrent duplicates arrive).
+  - Supports `idempotencyKey` to prevent duplicate ingestion (`INSERT ... ON CONFLICT DO NOTHING` and returns the existing event when concurrent duplicates arrive; never query inside an aborted PG transaction).
 
 ### Issue 5: Delivery Logs & Manual Replay API
 - **Labels**: `backend`, `api`
 - **Scope**:
   - `GET /api/deliveries` (filter by `status`, `endpointId`, `eventId`, cursor pagination).
   - `GET /api/deliveries/{id}` (includes `DeliveryAttempt` list).
-  - `POST /api/deliveries/{id}/replay` — resets delivery to `Pending` with `next_attempt_at = now()`, `max_attempts = GREATEST(max_attempts, attempt_count + 8)` (keeps `attempt_number` monotonically increasing; returns `409 Conflict` if `Processing`).
+  - `POST /api/deliveries/{id}/replay` — resets delivery to `Pending` with `next_attempt_at = now()`, `max_attempts = GREATEST(max_attempts, attempt_count + 8)` (keeps `attempt_number` monotonically increasing; returns `409 Conflict` if `Processing` or if the endpoint is soft-deleted).
 - **Acceptance Criteria**:
   - Replay works for both `Failed` and `Succeeded` deliveries.
 

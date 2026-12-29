@@ -96,7 +96,7 @@ CREATE TABLE webhook_endpoints (
     url                varchar(2048) NOT NULL,
     description        varchar(500),
     event_types        jsonb NOT NULL DEFAULT '[]'::jsonb,
-    secret             varchar(512) NOT NULL,  -- AES-GCM ciphertext (base64), NOT plaintext
+    secret             text NOT NULL,          -- AES-256-GCM ciphertext (v1:nonce:ciphertext:tag), NOT plaintext
     previous_secret    varchar(512),
     consecutive_failures integer NOT NULL DEFAULT 0,  -- reset to 0 on 2xx
     consecutive_gone     integer NOT NULL DEFAULT 0,  -- consecutive 410 count (default threshold 3)
@@ -137,7 +137,7 @@ CREATE TABLE webhook_events (
     CONSTRAINT ux_webhook_events_webhook_id UNIQUE (webhook_id)
 );
 
--- Prevents duplicate ingest when two requests with the same idempotency_key arrive concurrently (catch PG 23505)
+-- Prevents duplicate ingest when two requests with the same idempotency_key arrive concurrently (use INSERT ... ON CONFLICT DO NOTHING)
 CREATE UNIQUE INDEX ux_webhook_events_tenant_idempotency
     ON webhook_events (tenant_id, idempotency_key)
     WHERE idempotency_key IS NOT NULL;
@@ -291,7 +291,7 @@ RETURNING d.*;
 
 > **Note on soft-deleted (`deleted_at IS NOT NULL`) or inactive (`is_active = false`) endpoints**: When the Worker loads the endpoint to send, **only** mark the delivery `Failed` immediately if `deleted_at IS NOT NULL` (`last_error = 'Endpoint deleted'`), without retrying. The `is_active = true` filter applies only during `POST /api/events` fan-out (it does not block `POST /api/endpoints/{id}/test` or Manual Replay).
 
-> **Per-endpoint concurrency limit (MVP)**: in the `claimed` CTE, add `ROW_NUMBER() OVER (PARTITION BY d.endpoint_id ORDER BY c.next_attempt_at)` and keep only `rn <= @per_endpoint_limit` (default `5`) so a single slow receiver cannot starve the batch. The Worker also maintains a per-`endpoint_id` `SemaphoreSlim` for in-flight deliveries.
+> **Per-endpoint concurrency limit (MVP)**: do **not** combine `ROW_NUMBER()` with `FOR UPDATE SKIP LOCKED` in the same SQL query block (PostgreSQL syntax error). For MVP, enforce per-endpoint concurrency per worker instance using a `SemaphoreSlim` (or use a separate safe CTE/in-flight `status = 'Processing'` count if cross-worker capping is needed later).
 
 > **Endpoint auto-disable**: after each attempt, update `consecutive_failures` (reset on `2xx`) and `consecutive_gone` (increment on `410`). Disable the endpoint (`is_active = false`, `disabled_at`, `disabled_reason`) when `consecutive_gone >= 3` or consecutive failures exceed `Pigeox:AutoDisable:MaxFailureDays` (default 5 days) — a minimal version of Circuit Breaker #17.
 
